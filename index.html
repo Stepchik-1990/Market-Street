@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MARKET STREET — от ларька до сети</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="brandmark">M<span>.</span></div>
+        <div>
+          <b>MARKET STREET</b><small>Симулятор розничного бизнеса</small>
+        </div>
+      </div>
+      <div class="topright">
+        <span class="save-state" id="save">● Сохранение локально</span
+        ><button class="ghost" id="reset-game" title="Начать новую игру">
+          Новая игра
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow">ВАША ИСТОРИЯ БИЗНЕСА</div>
+          <h1>От ларька<br />до торговой сети<span>.</span></h1>
+          <p>
+            Закупайте товары, обслуживайте клиентов и превращайте выручку в
+            новые магазины.
+          </p>
+          <div class="day-tag">📅 Игровой день <strong id="day">1</strong></div>
+        </div>
+        <div class="world">
+          <div class="building">
+            <div class="roof"></div>
+            <div class="shopname" id="worldname">ЛАРЁК</div>
+            <div class="awning"></div>
+            <div class="facade">
+              <div class="window">
+                <div class="shelf" id="shelf">🥖　🥛　🍎<br />☕　🧃</div>
+              </div>
+              <div class="door"><span>ОТКРЫТО</span><i></i></div>
+            </div>
+          </div>
+          <div class="customers">
+            <span>🚶</span><span>🧍</span><span>🛍️</span>
+          </div>
+          <div class="world-caption" id="visitors">
+            Покупателей обслужено: 0
+          </div>
+        </div>
+      </section>
+      <section class="stats" aria-label="Финансовые показатели">
+        <div class="stat">
+          <label>Касса сети</label><strong id="cash">2 200 ₽</strong
+          ><small>Доступно для закупки</small>
+        </div>
+        <div class="stat">
+          <label>Выручка</label><strong id="revenue">0 ₽</strong
+          ><small>Все продажи</small>
+        </div>
+        <div class="stat">
+          <label>Закупки и расширение</label><strong id="costs">0 ₽</strong
+          ><small>Все расходы</small>
+        </div>
+        <div class="stat">
+          <label>Личные средства</label><strong id="owner">0 ₽</strong
+          ><small>Выведено из бизнеса</small>
+        </div>
+      </section>
+      <div class="grid">
+        <section class="panel stage">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">РАЗВИТИЕ</span>
+              <h2>Путь предпринимателя</h2>
+            </div>
+            <span id="level" class="pill"></span>
+          </div>
+          <div class="steps" id="steps"></div>
+          <p id="requirements" class="muted"></p>
+          <p class="muted">
+            Каждая новая точка получает свои полки, поток покупателей, прогноз и
+            автозаказ. Касса общая.
+          </p>
+          <div class="progress"><div id="progress"></div></div>
+          <button id="expand" class="primary wide">
+            Открыть следующую точку
+          </button>
+        </section>
+        <section class="panel controls">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">УПРАВЛЕНИЕ</span>
+              <h2>Действия</h2>
+            </div>
+          </div>
+          <label>Активный магазин<select id="store"></select></label>
+          <div class="actions">
+            <button id="next-day" class="primary">Следующий день</button
+            ><button id="bulk" class="secondary">Симуляция 30 дней</button>
+          </div>
+          <div class="actions withdraw">
+            <label
+              >Вывести из кассы
+              <input
+                id="withdraw-amount"
+                type="number"
+                min="1"
+                step="1"
+                value="100"
+                inputmode="numeric" /></label
+            ><button class="secondary" id="withdraw">Вывести</button>
+          </div>
+          <p class="muted">
+            Сначала купите товар в разделе «Полки магазина». Следующий день
+            приведёт покупателей во все точки. Для 30 дней настройте автозаказ.
+          </p>
+        </section>
+        <section class="panel inventory">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">ТОВАРЫ</span>
+              <h2>Полки магазина</h2>
+            </div>
+            <span class="pill" id="stock-count"></span>
+          </div>
+          <div class="table-toolbar">
+            <input
+              aria-label="Поиск товаров"
+              id="inventory-search"
+              placeholder="Поиск по названию"
+            /><select aria-label="Фильтр остатков" id="stock-filter">
+              <option value="all">Все остатки</option>
+              <option value="low">Мало (≤ 5)</option>
+              <option value="in">В наличии</option>
+            </select>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Товар</th>
+                  <th>Остаток</th>
+                  <th>Закупка</th>
+                  <th>Продажа</th>
+                  <th>Действие, шт.</th>
+                </tr>
+              </thead>
+              <tbody id="inventory"></tbody>
+            </table>
+          </div>
+          <p class="muted">
+            Закупка оплачивается сразу, продажа возможна только при наличии.
+          </p>
+        </section>
+        <section class="panel automation">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">АВТОМАТИЗАЦИЯ</span>
+              <h2>Умный заказ</h2>
+            </div>
+            <span class="pill" id="rule-status"></span>
+          </div>
+          <label>Товар<select id="rule-product"></select></label>
+          <div class="form-grid">
+            <label
+              >Заказывать при остатке ≤<input
+                id="rule-threshold"
+                type="number"
+                min="0"
+                max="1000"
+                value="5" /></label
+            ><label
+              >Количество в поставке<input
+                id="rule-quantity"
+                type="number"
+                min="1"
+                max="1000"
+                value="10"
+            /></label>
+          </div>
+          <label class="checkbox"
+            ><input type="checkbox" id="rule-enabled" /> Автозаказ
+            включён</label
+          >
+          <div class="actions">
+            <button id="save-rule" class="primary">Сохранить</button
+            ><button id="run-rule" class="secondary">Проверить сейчас</button>
+          </div>
+          <div class="event" id="last-event">
+            Автозаказ будет проверяться до и после игрового дня.
+          </div>
+        </section>
+        <section class="panel learning">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">АДАПТАЦИЯ</span>
+              <h2>Прогноз спроса</h2>
+            </div>
+            <button class="ghost" id="reset-weights">Сбросить прогноз</button>
+          </div>
+          <p>
+            Базовый прогноз меняется по фактическим продажам: 65% прошлого
+            прогноза + 35% продаж за день. Больше продаж — выше ожидаемый спрос
+            в будущем.
+          </p>
+          <div id="demand-bars"></div>
+          <div id="adapt-log" class="event"></div>
+          <p class="muted">
+            Прогноз учитывает только совершённые продажи; при отсутствии товара
+            он может занижать спрос. Сброс не меняет операции.
+          </p>
+        </section>
+        <section class="panel ledger">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">УЧЁТ</span>
+              <h2>Журнал операций</h2>
+            </div>
+            <span id="reconcile" class="pill"></span>
+          </div>
+          <div class="table-toolbar">
+            <input
+              id="ledger-search"
+              aria-label="Поиск по журналу"
+              placeholder="Поиск по товару или магазину"
+            /><select id="type-filter" aria-label="Тип операции">
+              <option value="all">Все операции</option>
+              <option value="buy">Закупки</option>
+              <option value="sale">Продажи</option>
+              <option value="withdraw">Вывод</option>
+              <option value="expand">Расширение</option></select
+            ><select id="ledger-store" aria-label="Магазин в журнале">
+              <option value="all">Все магазины</option>
+            </select>
+          </div>
+          <div class="period">
+            <label
+              >С дня<input
+                type="number"
+                min="1"
+                id="from"
+                placeholder="1" /></label
+            ><label
+              >По день<input
+                type="number"
+                min="1"
+                id="to"
+                placeholder="Сегодня" /></label
+            ><button class="secondary" id="clear">Сбросить фильтры</button>
+          </div>
+          <div class="mini-stats">
+            <span>Результат: <b id="net"></b></span
+            ><span>Выведено: <b id="out"></b></span
+            ><span>Выручка: <b id="filtered-revenue"></b></span
+            ><span>Расходы: <b id="filtered-cost"></b></span
+            ><span>Изменение денег: <b id="filtered-delta"></b></span
+            ><span>Записей: <b id="filtered-count"></b></span>
+          </div>
+          <div class="scroll ledger-scroll" tabindex="0" aria-label="Операции">
+            <table>
+              <thead>
+                <tr>
+                  <th># / День</th>
+                  <th>Тип</th>
+                  <th>Магазин</th>
+                  <th>Товар</th>
+                  <th>Шт.</th>
+                  <th>Цена</th>
+                  <th>Изменение</th>
+                  <th>Касса</th>
+                  <th>Остаток</th>
+                </tr>
+              </thead>
+              <tbody id="ledger"></tbody>
+            </table>
+          </div>
+          <div class="pages">
+            <button class="secondary" id="prev">Назад</button
+            ><span id="page"></span
+            ><button class="secondary" id="more">Далее</button>
+          </div>
+          <div class="event" id="balance"></div>
+          <p class="muted">
+            Результат по выборке = выручка − закупки − расширение. Касса и
+            остаток в строке указаны после операции. Баланс сети = начальная
+            касса + все изменения денежных средств. Вывод владельца не относится
+            к расходам магазина.
+          </p>
+        </section>
+      </div>
+      <footer>
+        MARKET STREET · Данные демонстрационные, все расчёты выполняются
+        локально.
+      </footer>
+    </main>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script src="engine.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
